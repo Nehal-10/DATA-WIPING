@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DataWipe AdminHub - Wipe Progress</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+            overflow: hidden;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 250px;
+            height: 100vh;
+            background: linear-gradient(135deg, #334155 0%, #475569 100%);
+            box-shadow: 4px 0 15px rgba(0, 0, 0, 0.1);
+            z-index: 1000;
+        }
+
+        .sidebar-logo {
+            padding: 20px 16px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            color: white;
+            margin-bottom: 6px;
+        }
+
+        .logo-text {
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .sidebar-menu {
+            padding: 16px 0;
+        }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 20px;
+            color: #cbd5e1;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            border-left: 4px solid transparent;
+            font-size: 14px;
+        }
+
+        .menu-item:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+
+        .menu-item.active {
+            background-color: rgba(59, 130, 246, 0.15);
+            border-left-color: #3b82f6;
+            color: white;
+        }
+
+        .menu-icon {
+            margin-right: 10px;
+            font-size: 16px;
+            width: 20px;
+        }
+
+        /* Header */
+        .header {
+            position: fixed;
+            top: 0;
+            left: 250px;
+            right: 0;
+            height: 70px;
+            background: white;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 28px;
+            z-index: 900;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+        }
+
+        .header-logo {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 18px;
+            margin-right: 12px;
+        }
+
+        .header-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: #1e293b;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .notification-btn, .profile-btn {
+            width: 36px;
+            height: 36px;
+            border: none;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .notification-btn {
+            background-color: #f1f5f9;
+            color: #64748b;
+        }
+
+        .notification-btn:hover {
+            background-color: #e2e8f0;
+        }
+
+        .profile-btn {
+            background: linear-gradient(135deg, #f0f3f7, #64748b);
+            color: white;
+        }
+
+        .profile-btn:hover {
+            background: linear-gradient(135deg, #334155, #475569);
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: 250px;
+            margin-top: 70px;
+            margin-bottom: 60px;
+            padding: 24px;
+            height: calc(100vh - 130px);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .page-title {
+            font-size: 26px;
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 6px;
+        }
+
+        .page-subtitle {
+            color: #64748b;
+            margin-bottom: 20px;
+        }
+
+        /* Progress Overview */
+        .progress-overview {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .overview-card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            border-left: 4px solid #e2e8f0;
+        }
+
+        .overview-card.in-progress {
+            border-left-color: #3b82f6;
+        }
+
+        .overview-card.completed {
+            border-left-color: #10b981;
+        }
+
+        .overview-card.failed {
+            border-left-color: #ef4444;
+        }
+
+        .overview-number {
+            font-size: 32px;
+            font-weight: 800;
+            line-height: 1;
+            margin-bottom: 4px;
+        }
+
+        .overview-label {
+            font-size: 14px;
+            color: #64748b;
+            font-weight: 500;
+        }
+
+        .in-progress .overview-number {
+            color: #3b82f6;
+        }
+
+        .completed .overview-number {
+            color: #10b981;
+        }
+
+        .failed .overview-number {
+            color: #ef4444;
+        }
+
+        /* Progress Cards */
+        .progress-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .progress-header {
+            background: white;
+            padding: 20px 24px;
+            border-radius: 12px 12px 0 0;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .progress-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #1e293b;
+        }
+
+        .control-buttons {
+            display: flex;
+            gap: 12px;
+        }
+
+        .pause-btn, .cancel-btn {
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 14px;
+            border: none;
+        }
+         .download-btn {
+            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+            color: white;
+            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.2);
+            height: 25px;
+            width: 100px;
+            border-radius: 8px;
+        }
+
+        .download-btn a{
+            text-decoration: none;
+            color: white;
+        }
+        .download-btn:hover {
+            background: linear-gradient(135deg, #2563eb, #1e40af);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(59, 130, 246, 0.3);
+        }
+
+        .pause-btn {
+            background-color: #f59e0b;
+            color: white;
+        }
+
+        .pause-btn:hover {
+            background-color: #d97706;
+        }
+
+        .cancel-btn {
+            background-color: #64748b;
+            color: white;
+        }
+
+        .cancel-btn:hover {
+            background-color: #475569;
+        }
+
+        .progress-list {
+            background: white;
+            border-radius: 0 0 12px 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            flex: 1;
+            overflow-y: auto;
+            min-height: 0;
+        }
+
+        .progress-item {
+            padding: 20px 24px;
+            border-bottom: 1px solid #f1f5f9;
+            transition: all 0.3s ease;
+        }
+
+        .progress-item:hover {
+            background-color: #fafbfc;
+        }
+
+        .progress-item:last-child {
+            border-bottom: none;
+        }
+
+        .device-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 12px;
+        }
+
+        .device-info h4 {
+            font-size: 16px;
+            font-weight: 600;
+            color: #1e293b;
+            margin-bottom: 4px;
+        }
+
+        .device-model {
+            font-size: 12px;
+            color: #64748b;
+        }
+
+        .device-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .status-badge {
+            padding: 4px 10px;
+            border-radius: 16px;
+            font-size: 12px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .status-badge.wiping {
+            background-color: #dbeafe;
+            color: #1d4ed8;
+        }
+
+        .status-badge.verifying {
+            background-color: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-badge.completed {
+            background-color: #dcfce7;
+            color: #166534;
+        }
+
+        .status-badge.failed {
+            background-color: #fecaca;
+            color: #991b1b;
+        }
+
+        .status-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background-color: currentColor;
+            animation: pulse 2s infinite;
+        }
+
+        .status-badge.completed .status-dot,
+        .status-badge.failed .status-dot {
+            animation: none;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .time-remaining {
+            font-size: 12px;
+            color: #64748b;
+        }
+
+        .progress-bar-container {
+            margin-bottom: 8px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background-color: #f1f5f9;
+            border-radius: 4px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.5s ease;
+            position: relative;
+        }
+
+        .progress-fill.wiping,
+        .progress-fill.verifying {
+            background: linear-gradient(90deg, #3b82f6, #60a5fa);
+        }
+
+        .progress-fill.completed {
+            background: linear-gradient(90deg, #10b981, #34d399);
+        }
+
+        .progress-fill.failed {
+            background: linear-gradient(90deg, #ef4444, #f87171);
+        }
+
+        .progress-text {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            color: #64748b;
+        }
+
+        .progress-percentage {
+            font-weight: 600;
+            color: #1e293b;
+        }
+
+        /* Footer */
+        .footer {
+            margin-left: 250px;
+            padding: 16px 24px;
+            background-color: #f8fafc;
+            border-top: 1px solid #e2e8f0;
+            color: #64748b;
+            font-size: 12px;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+        }
+
+        .wipe-method-info {
+            margin: 12px 20px 20px 20px;
+            padding: 12px;
+            background-color: #f0f9ff;
+            border: 1px solid #bae6fd;
+            border-radius: 8px;
+            font-size: 12px;
+            color: #0c4a6e;
+            flex-shrink: 0;
+        }
+
+        .method-info {
+            background: white;
+            padding: 16px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border: 1px solid #e2e8f0;
+            font-size: 14px;
+            color: #475569;
+        }
+
+        .method-title {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #1e293b;
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <nav class="sidebar">
+        <div class="sidebar-logo">
+            <div class="logo-icon">🛡️</div>
+            <div class="logo-text">DataWipe AdminHub</div>
+        </div>
+        <div class="sidebar-menu">
+            <a href="page1.html" class="menu-item active">
+        <span class="menu-icon">🏠</span>
+        Dashboard / Device Selection
+      </a>
+          <a href="page2.html" class="menu-item">
+        <span class="menu-icon">⚡</span>
+        Wipe Progress
+      </a>
+      <a href="page3.html" class="menu-item">
+        <span class="menu-icon">📄</span>
+        Certificate / Audit
+      </a>
+            <a href="#" class="menu-item">
+                <span class="menu-icon">📊</span>
+                Analytics 
+            </a>
+            <a href="#" class="menu-item">
+                <span class="menu-icon">🔧</span>
+                Settings 
+            </a>
+            <a href="#" class="menu-item">
+                <span class="menu-icon">♻</span>
+                Recycling 
+            </a>
+        </div>
+    </nav>
+
+
+    <!-- Header -->
+    <header class="header">
+        <div class="header-left">
+            <div class="header-logo">🛡️</div>
+            <h1 class="header-title">DataWipe AdminHub</h1>
+        </div>
+        <div class="header-right">
+            
+            <button class="profile-btn">👤</button>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <h2 class="page-title">Wipe Progress</h2>
+        <p class="page-subtitle">Monitor secure data wiping operations in real-time</p>
+
+        <!-- Progress Overview Cards -->
+        <div class="progress-overview">
+            <div class="overview-card in-progress">
+                <div class="overview-number" id="inProgressCount">3</div>
+                <div class="overview-label">In Progress</div>
+            </div>
+            <div class="overview-card completed">
+                <div class="overview-number" id="completedCount">2</div>
+                <div class="overview-label">Completed</div>
+            </div>
+            <div class="overview-card failed">
+                <div class="overview-number" id="failedCount">1</div>
+                <div class="overview-label">Failed</div>
+            </div>
+        </div>
+
+        <!-- Wipe Method Info -->
+        <div class="method-info">
+            <div class="method-title">🔒 Current Wipe Method: NIST SP 800-88 Rev. 1</div>
+            <div>Cryptographic erasure with 3-pass overwrite verification for maximum security compliance. All operations are logged and auditable.</div>
+        </div>
+
+        <!-- Progress Container -->
+        <div class="progress-container">
+            <div class="progress-header">
+                <h3 class="progress-title">Active Operations</h3>
+                <div class="control-buttons">
+                    <button class="pause-btn">⏸️ Pause All</button>
+                    <button class="cancel-btn">⏹️ Cancel All</button>
+                </div>
+            </div>
+            
+            <div class="progress-list">
+                <!-- Wiping Device -->
+                <div class="progress-item">
+                    <div class="device-header">
+                        <div class="device-info">
+                            <h4>Samsung SSD 970 EVO Plus</h4>
+                            <div class="device-model">Model: MZ-V7S1T0BW • 1 TB</div>
+                        </div>
+                        <div class="device-status">
+                            <span class="status-badge wiping">
+                                <span class="status-dot"></span>
+                                Wiping
+                            </span>
+                            <span class="time-remaining">~12 min remaining</span>
+                        </div>
+                    </div>
+                    <div class="progress-bar-container">
+                        <div class="progress-bar">
+                            <div class="progress-fill wiping" style="width: 67%;"></div>
+                        </div>
+                    </div>
+                    <div class="progress-text">
+                        <span>Pass 2 of 3 - Cryptographic Erasure</span>
+                        <span class="progress-percentage">67%</span>
+                    </div>
+                </div>
+
+                <!-- Verifying Device -->
+                <div class="progress-item">
+                    <div class="device-header">
+                        <div class="device-info">
+                            <h4>Western Digital Blue</h4>
+                            <div class="device-model">Model: WD10EZEX • 1 TB</div>
+                        </div>
+                        <div class="device-status">
+                            <span class="status-badge verifying">
+                                <span class="status-dot"></span>
+                                Verifying
+                            </span>
+                            <span class="time-remaining">~3 min remaining</span>
+                        </div>
+                    </div>
+                    <div class="progress-bar-container">
+                        <div class="progress-bar">
+                            <div class="progress-fill verifying" style="width: 89%;"></div>
+                        </div>
+                    </div>
+                    <div class="progress-text">
+                        <span>Final Verification - Ensuring Complete Erasure</span>
+                        <span class="progress-percentage">89%</span>
+                    </div>
+                </div>
+
+                <!-- In Progress Device -->
+                <div class="progress-item">
+                    <div class="device-header">
+                        <div class="device-info">
+                            <h4>Kingston NV2</h4>
+                            <div class="device-model">Model: SNV2S/1000G • 1 TB</div>
+                        </div>
+                        <div class="device-status">
+                            <span class="status-badge wiping">
+                                <span class="status-dot"></span>
+                                Wiping
+                            </span>
+                            <span class="time-remaining">~18 min remaining</span>
+                        </div>
+                    </div>
+                    <div class="progress-bar-container">
+                        <div class="progress-bar">
+                            <div class="progress-fill wiping" style="width: 34%;"></div>
+                        </div>
+                    </div>
+                    <div class="progress-text">
+                        <span>Pass 1 of 3 - Initial Overwrite</span>
+                        <span class="progress-percentage">34%</span>
+                    </div>
+                </div>
+
+                <!-- Completed Device -->
+                <div class="progress-item">
+                    <div class="device-header">
+                        <div class="device-info">
+                            <h4>Samsung Galaxy S21</h4>
+                            <div class="device-model">Model: SM-G991B • 256 GB</div>
+                        </div>
+                        <div class="device-status">
+                            <span class="status-badge completed">
+                                <span class="status-dot"></span>
+                                Completed
+                            </span>
+                            <span class="time-remaining">Finished 2 min ago</span>
+                        </div>
+                    </div>
+                    <div class="progress-bar-container">
+                        <div class="progress-bar">
+                            <div class="progress-fill completed" style="width: 100%;"></div>
+                        </div>
+                    </div>
+                    <div class="progress-text">
+                        <span>✅ Cryptographic Erasure Complete - Certificate Generated</span>
+                        <span class="progress-percentage">100%</span>
+                    </div>
+                </div>
+
+                <!-- Another Completed Device -->
+                <div class="progress-item">
+                    <div class="device-header">
+                        <div class="device-info">
+                            <h4>Crucial MX500</h4>
+                            <div class="device-model">Model: CT1000MX500SSD1 • 1 TB</div>
+                        </div>
+                        <div class="device-status">
+                            <span class="status-badge completed">
+                                <span class="status-dot"></span>
+                                Completed
+                            </span>
+                            <span class="time-remaining">Finished 8 min ago</span>
+                        </div>
+                    </div>
+                    <div class="progress-bar-container">
+                        <div class="progress-bar">
+                            <div class="progress-fill completed" style="width: 100%;"></div>
+                        </div>
+                    </div>
+                    <div class="progress-text">
+                        <span>✅ NIST SP 800-88 Compliance Verified - Audit Trail Created</span>
+                        <span class="progress-percentage">100%</span>
+                    </div>
+                </div>
+
+                <!-- Failed Device -->
+                <div class="progress-item">
+                    <div class="device-header">
+                        <div class="device-info">
+                            <h4>Seagate Barracuda</h4>
+                            <div class="device-model">Model: ST2000DM008 • 2 TB</div>
+                        </div>
+                        <div class="device-status">
+                            <span class="status-badge failed">
+                                <span class="status-dot"></span>
+                                Failed
+                            </span>
+                            <span class="time-remaining">Hardware error detected</span>
+                        </div>
+                    </div>
+                    <div class="progress-bar-container">
+                        <div class="progress-bar">
+                            <div class="progress-fill failed" style="width: 23%;"></div>
+                        </div>
+                    </div>
+                    <div class="progress-text">
+                        <span>❌ Hardware failure during pass 1 - Manual intervention required</span>
+                        <span class="progress-percentage">23%</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+         <div>
+        <button class="download-btn"><a href="page3.html">See Certificate</a> </button>
+    </div>
+    </main>
+
+   
+
+    <script>
+        // Simulate real-time progress updates
+        function updateProgress() {
+            const progressBars = document.querySelectorAll('.progress-fill.wiping, .progress-fill.verifying');
+            
+            progressBars.forEach(bar => {
+                if (bar.classList.contains('wiping') || bar.classList.contains('verifying')) {
+                    let currentWidth = parseInt(bar.style.width) || 0;
+                    if (currentWidth < 100) {
+                        const increment = Math.random() * 2 + 0.5; // Random increment between 0.5-2.5%
+                        const newWidth = Math.min(currentWidth + increment, 100);
+                        bar.style.width = newWidth + '%';
+                        
+                        // Update percentage text
+                        const progressItem = bar.closest('.progress-item');
+                        const percentageElement = progressItem.querySelector('.progress-percentage');
+                        percentageElement.textContent = Math.floor(newWidth) + '%';
+                        
+                        // Update time remaining
+                        const timeElement = progressItem.querySelector('.time-remaining');
+                        if (newWidth < 100) {
+                            const remainingTime = Math.floor((100 - newWidth) / 3); // Rough estimate
+                            timeElement.textContent = `~${remainingTime} min remaining`;
+                        }
+                        
+                        // Convert to completed when done
+                        if (newWidth >= 100) {
+                            bar.classList.remove('wiping', 'verifying');
+                            bar.classList.add('completed');
+                            
+                            const statusBadge = progressItem.querySelector('.status-badge');
+                            statusBadge.className = 'status-badge completed';
+                            statusBadge.innerHTML = '<span class="status-dot"></span>Completed';
+                            
+                            timeElement.textContent = 'Just completed';
+                            
+                            const progressText = progressItem.querySelector('.progress-text span:first-child');
+                            progressText.textContent = '✅ Cryptographic Erasure Complete - Certificate Generated';
+                            
+                            // Update counters
+                            updateCounters();
+                        }
+                    }
+                }
+            });
+        }
+
+        function updateCounters() {
+            const wipingItems = document.querySelectorAll('.status-badge.wiping, .status-badge.verifying').length;
+            const completedItems = document.querySelectorAll('.status-badge.completed').length;
+            const failedItems = document.querySelectorAll('.status-badge.failed').length;
+            
+            document.getElementById('inProgressCount').textContent = wipingItems;
+            document.getElementById('completedCount').textContent = completedItems;
+            document.getElementById('failedCount').textContent = failedItems;
+        }
+        // Device selection functionality
+        const selectAllCheckbox = document.getElementById('selectAll');
+        const deviceCheckboxes = document.querySelectorAll('.device-select');
+        const startWipeBtn = document.getElementById('startWipeBtn');
+
+        // Handle select all functionality
+        selectAllCheckbox.addEventListener('change', function() {
+            deviceCheckboxes.forEach(checkbox => {
+                // Only select devices that are ready (not in use or error)
+                const row = checkbox.closest('tr');
+                const status = row.querySelector('.status');
+                if (status.classList.contains('status-ready')) {
+                    checkbox.checked = this.checked;
+                }
+            });
+            updateStartButton();
+        });
+        // Handle individual checkbox changes
+        deviceCheckboxes.forEach(checkbox => {
+            checkbox.addEventListener('change', function() {
+                updateSelectAllState();
+                updateStartButton();
+            });
+        });
+         // Menu item click handlers
+        document.querySelectorAll('.menu-item').forEach(item => {
+            item.addEventListener('click', function(e) {
+                
+                document.querySelectorAll('.menu-item').forEach(i => i.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+        // Control button handlers
+        document.querySelector('.pause-btn').addEventListener('click', function() {
+            alert('All wipe operations paused. Operations can be resumed from the device selection page.');
+        });
+
+        document.querySelector('.cancel-btn').addEventListener('click', function() {
+            if (confirm('Are you sure you want to cancel all active wipe operations? This action cannot be undone.')) {
+                alert('All active operations cancelled. Devices may require manual cleanup.');
+            }
+        });
+
+        // Menu item click handlers
+        document.querySelectorAll('.menu-item').forEach(item => {
+            item.addEventListener('click', function(e) {
+                e.preventDefault();
+                document.querySelectorAll('.menu-item').forEach(i => i.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+
+        // Start progress simulation
+        setInterval(updateProgress, 2000); // Update every 2 seconds
+         // Initialize states
+        updateSelectAllState();
+        updateStartButton();
+        // Menu item click handlers
+        document.querySelectorAll('.menu-item').forEach(item => {
+            item.addEventListener('click', function(e) {
+                e.preventDefault();
+                document.querySelectorAll('.menu-item').forEach(i => i.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+        // Initial counter update
+        updateCounters();
+    </script>
+</body>
+</html>
